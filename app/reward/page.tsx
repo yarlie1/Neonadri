@@ -1,4 +1,5 @@
 import Link from "next/link";
+import EndedReward from "../components/EndedReward";
 import { getLaunchRewardStatus } from "../../lib/launchReward";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +25,8 @@ const steps = [
 
 export default async function RewardPage() {
   const rewardStatus = await getLaunchRewardStatus();
+
+  if (rewardStatus.isEnded) return <EndedReward amount="$10 Launch" rules="/reward/rules" />;
 
   if (rewardStatus.isFull) {
     return (

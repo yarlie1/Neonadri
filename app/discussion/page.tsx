@@ -36,7 +36,7 @@ export default function DiscussionPage({searchParams}:{searchParams?:{reward?:st
   <section id="conversation" className="mt-16 scroll-mt-8 border-t border-[#111111] pt-9">
    <h2 className="text-3xl font-black tracking-tight">Your perspective matters.</h2>
    <p className="mt-3 text-lg leading-7">Would you use this? What would make you hesitate? What would make it feel safer? What would you change?</p>
-   <p className="mt-3 text-sm text-[#666666]">Skeptical takes and constructive criticism are welcome. Ordinary comments are unpaid. Eligible hosts can join the separate <Link href="/host-reward" className="underline">$100 Host Reward</Link>; event experiences are labeled.</p>
+   <p className="mt-3 text-sm text-[#666666]">Skeptical takes and constructive criticism are welcome. Ordinary comments are unpaid. Experiences from the concluded reward program are labeled.</p>
    {searchParams?.reward==="host100" && <HostRewardPanel compose/>}
    <DiscussionComments/>
   </section>

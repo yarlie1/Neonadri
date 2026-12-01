@@ -18,6 +18,6 @@ export async function getLaunchRewardStatus(): Promise<LaunchRewardStatus> {
     console.error("Launch reward status lookup failed", error);
     // Do not advertise a fabricated remaining count if the lookup fails.
     return { ...buildLaunchRewardStatus(0, 0), isFull: true,
-      displayMessage: "Reward availability is temporarily unavailable. Please try again later." };
+      displayMessage: buildLaunchRewardStatus(0, 0).isEnded ? "The $10 Launch Reward has ended." : "Reward availability is temporarily unavailable. Please try again later." };
   }
 }

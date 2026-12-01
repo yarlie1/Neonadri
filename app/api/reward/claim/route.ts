@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "../../../../lib/supabase/server";
 import { buildPostPath } from "../../../../lib/postUrl";
 
+import { launchRewardEnded } from "../../../../lib/launchRewardStatus";
+
 const LAUNCH_REWARD_CLAIM_EMAIL = "hello@neonadri.net";
 
 function buildRewardClaimMailto({
@@ -33,6 +35,7 @@ function buildRewardClaimMailto({
 }
 
 export async function POST(req: Request) {
+  if (launchRewardEnded()) return NextResponse.json({ error: "The $10 Launch Reward ended on November 30, 2026.", reason: "ended" }, { status: 410 });
   try {
     const supabase = await createClient();
     const body = await req.json();

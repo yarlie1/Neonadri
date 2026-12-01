@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
-import {hostRewardDeadline} from "../../lib/hostReward";
+import {hostRewardDeadline,hostRewardPhase} from "../../lib/hostReward";
 type Claim={id:number;match_id:number;comment_id:number;status:string;submitted_at:string;reviewed_at:string|null;paid_at:string|null;reason:string|null};
 type Meetup={id:number;matchId:number;place_name:string|null;location:string|null;meeting_time:string;reason:string|null};
 type Data={loggedIn:boolean;phase:string;approved:number;pending:number;claims:Claim[];meetups:Meetup[]};
@@ -20,6 +20,7 @@ export default function HostRewardPanel({compose=false,postId}:{compose?:boolean
  }
  const active=data?.claims.some(c=>["pending","approved","paid"].includes(c.status));
  const meetups=data?.meetups.filter(m=>!postId||m.id===postId)||[];
+ if ((data?.phase === "ended" || (!data && hostRewardPhase() === "ended")) && !data?.claims.length) return null;
  return <section id="host-reward-claim" className="my-5 rounded-lg border border-[#cccccc] bg-white p-5 text-[#111111]">
   <h2 className="text-xl font-bold">$100 Host Reward</h2>
   {error&&<p role="alert" className="mt-3 text-sm text-red-700">{error} <button onClick={()=>{setError("");void load();}} className="underline">Retry</button></p>}
@@ -36,12 +37,12 @@ export default function HostRewardPanel({compose=false,postId}:{compose?:boolean
      {c.reason&&<p>{c.reason}</p>}
      <Link href={"/discussion#comment-"+c.comment_id} className="underline">View experience</Link>
     </div>)}
-    {!active&&meetups.map(m=><div key={m.matchId} className="mt-4 border-t pt-3 text-sm">
+    {data.phase==="open"&&!active&&meetups.map(m=><div key={m.matchId} className="mt-4 border-t pt-3 text-sm">
      <Link href={"/posts/"+m.id} className="font-bold underline">{m.place_name||m.location||"Meetup"} · {m.meeting_time.slice(0,10)}</Link>
      <p className="mt-1">{m.reason||"Both reviews confirm attendance. Ready for eligibility review."}</p>
      {m.reason&&<Link href={"/reviews/write/"+m.matchId} className="underline">View or write your review</Link>}
     </div>)}
-    {!active&&!meetups.length&&<p className="mt-3 text-sm">Host a meetup in LA County between October 20 and November 30. After matching and completing both reviews, check back here.</p>}
+    {data.phase==="open"&&!active&&!meetups.length&&<p className="mt-3 text-sm">Host a meetup in LA County between October 20 and November 30. After matching and completing both reviews, check back here.</p>}
     {!active&&compose&&data.phase==="open"&&data.approved+data.pending<10&&meetups.some(m=>!m.reason)&&<form onSubmit={submit} className="mt-5 space-y-4">
      <label className="block text-sm">Completed meetup<select required value={matchId} onChange={e=>setMatchId(e.target.value)} className="mt-2 block w-full border p-3"><option value="">Select your meetup</option>{meetups.filter(m=>!m.reason).map(m=><option key={m.matchId} value={m.matchId}>{m.place_name||m.location||"Meetup"} · {m.meeting_time.slice(0,10)}</option>)}</select></label>
      <label className="block text-sm">Your honest experience<textarea required maxLength={2000} rows={5} value={body} onChange={e=>setBody(e.target.value)} className="mt-2 block w-full border p-3" placeholder="What did you do? What worked well or could be improved? Do not include your guest’s private information."/></label>

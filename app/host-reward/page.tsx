@@ -1,4 +1,7 @@
 import Link from "next/link";
+import EndedReward from "../components/EndedReward";
+import { hostRewardPhase } from "../../lib/hostReward";
+export const dynamic = "force-dynamic";
 import HostRewardPanel from "./HostRewardPanel";
 
 export const metadata = {
@@ -24,6 +27,7 @@ const primary = "inline-flex items-center justify-center rounded-[10px] border b
 const secondary = "inline-flex items-center justify-center rounded-[10px] border border-[#111111] bg-white px-7 py-4 text-base font-black transition hover:bg-[#f5f5f5]";
 
 export default function HostRewardPage() {
+  if (hostRewardPhase() === "ended") return <EndedReward amount="$100 Host" rules="/host-reward/rules" />;
   return (
     <main className="min-h-screen bg-white px-5 py-11 text-[#111111] sm:py-14">
       <div className="mx-auto max-w-3xl">
